@@ -8,6 +8,10 @@ let package = Package(
     ],
     products: [
         .library(
+            name: "MKLoRaWANCTSwiftSDK",
+            targets: ["MKLoRaWANCTSwiftSDK"]
+        ),
+        .library(
             name: "MKLoRaWANCTSwift",
             targets: ["MKLoRaWANCTSwift"]
         )
@@ -24,6 +28,7 @@ let package = Package(
         .target(
             name: "MKLoRaWANCTSwift",
             dependencies: [
+                "MKLoRaWANCTSwiftSDK",
                 .product(name: "SnapKit", package: "SnapKit"),
                 .product(name: "MKBaseSwiftModule", package: "MKBaseSwiftModule"),
                 .product(name: "MKSwiftCustomUI", package: "MKSwiftCustomUI"),
@@ -32,6 +37,7 @@ let package = Package(
                 .product(name: "IQKeyboardManagerSwift", package: "IQKeyboardManager"),
             ],
             path: "Sources/MKLoRaWANCTSwift",
+            exclude: ["SDK"],
             // CT 模块的设备端没有 Payload Content / SynData 相关能力（OC 侧既无对应页面也无 SDK 接口），
             // 这两个目录下的模型不参与编译
             resources: [
@@ -44,6 +50,20 @@ let package = Package(
                 .linkedLibrary("sqlite3"),
                 .linkedFramework("Foundation"),
                 .linkedFramework("UIKit"),
+                .linkedFramework("CoreBluetooth")
+            ]
+        ),
+        .target(
+            name: "MKLoRaWANCTSwiftSDK",
+            dependencies: [
+                .product(name: "MKSwiftBleModule", package: "MKSwiftBleModule"),
+            ],
+            path: "Sources/MKLoRaWANCTSwift/SDK",
+            swiftSettings: [
+                .define("DEBUG", .when(configuration: .debug))
+            ],
+            linkerSettings: [
+                .linkedFramework("Foundation"),
                 .linkedFramework("CoreBluetooth")
             ]
         ),
